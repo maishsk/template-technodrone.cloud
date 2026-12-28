@@ -1,0 +1,21 @@
+{{- /* Search index: posts and standalone pages. Consumed by assets/js/search.js */ -}}
+{{- $pages := where site.RegularPages "Section" "in" (slice "posts" "pages") -}}
+{{- $index := slice -}}
+{{- range $pages -}}
+  {{- $content := .Plain | truncate 2000 "" -}}
+  {{- /* Pages whose content lives in front matter (e.g. the talks page): index the talks. */ -}}
+  {{- with .Params.talks -}}
+    {{- $t := slice -}}
+    {{- range . -}}{{- $t = $t | append (printf "%s %s" .title .event) -}}{{- end -}}
+    {{- $content = printf "%s %s" $content (delimit $t " ") -}}
+  {{- end -}}
+  {{- $index = $index | append (dict
+      "title"   .Title
+      "href"    .RelPermalink
+      "date"    (.Date.Format "Jan 2, 2006")
+      "tags"    (.Params.tags)
+      "summary" (.Summary | plainify | chomp)
+      "content" $content
+  ) -}}
+{{- end -}}
+{{- $index | jsonify -}}

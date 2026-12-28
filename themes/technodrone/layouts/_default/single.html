@@ -1,0 +1,55 @@
+{{ define "main" }}
+{{- $dateFmt := site.Params.settings.dateFormat | default "Jan 02, 2006" -}}
+<article class="post">
+  <div class="wrap wrap--narrow">
+
+    <header class="post__header reveal">
+      <p class="section__tag">
+        {{- if eq .Section "posts" }}Writing{{ else }}{{ .Section | humanize | title }}{{ end -}}
+      </p>
+      <h1 class="post__title">{{ .Title }}</h1>
+      {{- $isPost := eq .Section "posts" -}}
+      {{- if or $isPost .Params.tags }}
+      <div class="post__meta">
+        {{- if $isPost }}
+        {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>{{ end }}
+        <span>{{ .ReadingTime }} min read</span>
+        {{- end }}
+        {{- with .Params.tags }}
+        <span>
+          {{- range first 4 . }}<a href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">#{{ . }}</a> {{ end -}}
+        </span>
+        {{- end }}
+      </div>
+      {{- end }}
+    </header>
+
+    {{- if and .Params.toc .Fragments.Headings }}
+    <div class="toc reveal">
+      <p class="toc__title">On this page</p>
+      {{ .TableOfContents }}
+    </div>
+    {{- end }}
+
+    <div class="prose">
+      {{ .Content }}
+    </div>
+
+    <footer class="post__footer">
+      {{- with .Params.tags }}
+      <ul class="tags">
+        {{- range . }}<li><a class="tag" href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">{{ . }}</a></li>{{ end }}
+      </ul>
+      {{- end }}
+
+      {{- if eq .Section "posts" }}
+      <nav class="entrynav" aria-label="Post navigation">
+        {{- with .PrevInSection }}<a class="prev" href="{{ .RelPermalink }}">&larr; {{ .Title }}</a>{{ end }}
+        {{- with .NextInSection }}<a class="next" href="{{ .RelPermalink }}">{{ .Title }} &rarr;</a>{{ end }}
+      </nav>
+      {{- end }}
+    </footer>
+
+  </div>
+</article>
+{{ end }}

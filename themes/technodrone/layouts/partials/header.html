@@ -1,0 +1,46 @@
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="{{ "/" | relURL }}" aria-label="{{ site.Title }} home">
+      {{- /* Brand mark: 40x40 display. Serve right-sized derivatives (1x/2x/3x) instead of the 512px original. */ -}}
+      {{- $mark := resources.Get "images/logo.png" -}}
+      {{- if $mark -}}
+      {{- $m1 := $mark.Resize "40x40 png" -}}
+      {{- $m2 := $mark.Resize "80x80 png" -}}
+      {{- $m3 := $mark.Resize "120x120 png" -}}
+      <img class="brand__mark" src="{{ $m1.RelPermalink }}" srcset="{{ $m1.RelPermalink }} 1x, {{ $m2.RelPermalink }} 2x, {{ $m3.RelPermalink }} 3x" width="40" height="40" alt="" decoding="async">
+      {{- else -}}
+      <img class="brand__mark" src="{{ "images/logo.png" | relURL }}" alt="" width="40" height="40">
+      {{- end -}}
+      <span class="brand__name grad-text">{{ site.Title }}</span>
+    </a>
+
+    <nav class="nav__links" id="navLinks" aria-label="Main navigation">
+      <a href="{{ "/" | relURL }}"{{ if .IsHome }} class="active" aria-current="page"{{ end }}>Home</a>
+      {{- range site.Menus.main }}
+      <a href="{{ .URL | relURL }}"{{ if $.IsMenuCurrent "main" . }} class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+
+    <div class="nav__actions">
+      <a class="nav__search" href="{{ "/search/" | relURL }}" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+      </a>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme">
+        <svg class="icon icon--sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon icon--moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button class="hamburger" id="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>

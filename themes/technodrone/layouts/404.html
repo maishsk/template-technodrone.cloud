@@ -1,0 +1,18 @@
+{{ define "main" }}
+<section class="section" style="min-height: 60vh; display: flex; align-items: center;">
+  <div class="wrap" style="text-align: center;">
+    <p class="eyebrow" style="justify-content: center;">Error 404</p>
+    <h1 class="hero__title grad-text" style="max-width: none; margin-inline: auto;">
+      {{ site.Params.info.title404 | default "Nothing's here!" }}
+    </h1>
+    <p class="hero__lead" style="margin-inline: auto;">
+      The page you are looking for has moved, been retired, or never existed in the first place.
+      Let us get you back on track.
+    </p>
+    <div class="hero__cta" style="justify-content: center;">
+      <a class="btn btn--primary" href="{{ "/" | relURL }}">Back home</a>
+      <a class="btn btn--ghost" href="{{ "/posts/" | relURL }}">Browse posts</a>
+    </div>
+  </div>
+</section>
+{{ end }}
