@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang | default "en" }}" class="no-js" data-theme="dark">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="{{ with .Type }}type-{{ . }}{{ end }} {{ with .Kind }}kind-{{ . }}{{ end }}">
+
+  <a class="skip-link" href="#top">Skip to main content</a>
+
+  <!-- Background atmosphere layers -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--cyan" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--violet" aria-hidden="true"></div>
+
+  {{ partial "header.html" . }}
+
+  <main id="top">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  {{ partial "footer.html" . }}
+
+  {{ if .Store.Get "hasMermaid" }}
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    // Diagram theme follows the site theme; re-render when the toggle flips data-theme.
+    const root = document.documentElement;
+    const nodes = document.querySelectorAll('pre.mermaid');
+    nodes.forEach((el) => { el.dataset.src = el.textContent; });
+
+    const render = () => {
+      const theme = root.getAttribute('data-theme') === 'light' ? 'neutral' : 'dark';
+      mermaid.initialize({ startOnLoad: false, theme });
+      nodes.forEach((el) => {
+        el.removeAttribute('data-processed');
+        el.textContent = el.dataset.src;
+      });
+      mermaid.run({ nodes });
+    };
+
+    render();
+    new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  </script>
+  {{ end }}
+
+</body>
+</html>

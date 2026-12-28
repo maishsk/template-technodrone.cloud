@@ -1,0 +1,21 @@
+{{- /* Content image render hook.
+       Adds loading="lazy" + decoding="async" and preserves alt/title on every
+       markdown image, plus explicit width/height to prevent layout shift (CLS).
+       - Local page-bundle images: real intrinsic dimensions via GetMatch.
+       - Remote images (maishsk.com etc.): dimensions are pre-computed into
+         data/image_dimensions.json by scripts/gen_image_dimensions.py, so the
+         build stays fast and offline (no per-build remote fetches). Images with
+         no recorded dimensions simply render without them, as before.
+       Raw <img> HTML embedded in content is unaffected by this hook. */ -}}
+{{- $u := .Destination -}}
+{{- $dim := "" -}}
+{{- if and .Page (not (or (strings.HasPrefix $u "http") (strings.HasPrefix $u "//") (strings.HasPrefix $u "data:"))) -}}
+  {{- with .Page.Resources.GetMatch $u -}}
+    {{- if .MediaType.IsImage -}}{{ $dim = printf ` width="%d" height="%d"` .Width .Height }}{{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with index hugo.Data.image_dimensions $u -}}
+    {{- if and .w .h -}}{{ $dim = printf ` width="%d" height="%d"` (int .w) (int .h) }}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $u | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ $dim | safeHTMLAttr }} loading="lazy" decoding="async">

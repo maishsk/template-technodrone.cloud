@@ -1,0 +1,114 @@
+{{ define "main" }}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $postCount := len $posts -}}
+{{- $recent := first 6 $posts -}}
+{{- $years := sub now.Year 2008 -}}
+{{- /* Talks & sessions count, computed from the public-engagements page (talks + couch lists). */ -}}
+{{- $talkCount := 0 -}}
+{{- with site.GetPage "/pages/public-engagements" -}}
+  {{- $talkCount = add (len .Params.talks) (len .Params.couch) -}}
+{{- end -}}
+
+<section class="hero" id="hero">
+  <div class="wrap hero__inner">
+    <p class="eyebrow reveal">Living with my head in the clouds... All day! Every day!!!</p>
+    <h1 class="hero__title reveal">I build clarity out of <span class="grad-text">complexity</span>.</h1>
+    <p class="hero__lead reveal">
+      I am Maish, a Solutions Architect Team Lead at Automat-it, an architect, a builder, an author, and an international public speaker.
+      For almost 25 years I've helped teams cut through the noise from the datacenter to
+      the cloud. And beyond.
+      <br>
+      This is where I write down my thoughts, argue a little and show my work.
+      <br>
+      Welcome to my humble abode.
+    </p>
+    <div class="hero__cta reveal">
+      <a class="btn btn--primary" href="{{ "/posts/" | relURL }}">Read the blog</a>
+      <a class="btn btn--ghost" href="{{ "/pages/contact/" | relURL }}">Get in touch</a>
+    </div>
+
+    {{- /* Stats: years, posts, and talks are computed. Books is an editable constant. */ -}}
+    <ul class="stats reveal" id="stats">
+      <li class="stat">
+        <span class="stat__num grad-text" data-count="{{ $years }}" data-suffix="+">0</span>
+        <span class="stat__label">Years blogging</span>
+      </li>
+      <li class="stat">
+        <span class="stat__num grad-text" data-count="{{ $postCount }}" data-suffix="+">0</span>
+        <span class="stat__label">Blog posts written</span>
+      </li>
+      <li class="stat">
+        <span class="stat__num grad-text" data-count="3">0</span>
+        <span class="stat__label">Books authored</span>
+      </li>
+      <li class="stat">
+        <span class="stat__num grad-text" data-count="{{ $talkCount }}" data-suffix="+">0</span>
+        <span class="stat__label">Talks &amp; sessions</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="recent">
+  <div class="wrap">
+    <div class="section__head">
+      <div>
+        <p class="section__tag reveal">Writing</p>
+        <h2 class="section__title reveal">Recent posts.</h2>
+      </div>
+      <a class="section__link reveal" href="{{ "/posts/" | relURL }}">All posts &rarr;</a>
+    </div>
+
+    <div class="grid grid--cards">
+      {{- range $recent }}
+      <a class="card reveal" href="{{ .RelPermalink }}">
+        <span class="card__glow" aria-hidden="true"></span>
+        <div class="card__head">
+          <span class="card__kicker">{{ .Date.Format "Jan 02, 2006" }}</span>
+          <span class="card__arrow" aria-hidden="true">&#8599;</span>
+        </div>
+        <h3 class="card__title">{{ .Title }}</h3>
+        <p class="card__desc">{{ .Summary | plainify | truncate 140 }}</p>
+        {{- with .Params.tags }}
+        <ul class="tags">{{ range first 3 . }}<li class="tag">{{ . }}</li>{{ end }}</ul>
+        {{- end }}
+      </a>
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+{{- /* ---------- Public Speaking: latest 3 talks from the engagements page ---------- */ -}}
+{{- with site.GetPage "/pages/public-engagements" }}
+{{- $talksPage := . }}
+<section class="section" id="recent-talks">
+  <div class="wrap">
+    <div class="section__head">
+      <div>
+        <p class="section__tag reveal">Public Speaking</p>
+        <h2 class="section__title reveal">Recent Talks.</h2>
+      </div>
+      <a class="section__link reveal" href="{{ .RelPermalink }}">All talks &rarr;</a>
+    </div>
+
+    <div class="grid grid--cards">
+      {{- range first 3 .Params.talks }}
+      <a class="talk-card reveal" href="{{ $talksPage.RelPermalink }}#year-{{ .year }}">
+        <div class="talk-thumb">
+          <img src="https://i.ytimg.com/vi/{{ .id }}/hqdefault.jpg" alt="" loading="lazy" width="480" height="270">
+          <span class="play-btn" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </div>
+        <div class="talk-info">
+          <span class="card__kicker">{{ .year }}</span>
+          <h3 class="talk-title">{{ .title }}</h3>
+          {{- with .event }}<span class="talk-event">{{ . }}</span>{{ end }}
+        </div>
+      </a>
+      {{- end }}
+    </div>
+  </div>
+</section>
+{{- end }}
+{{ end }}

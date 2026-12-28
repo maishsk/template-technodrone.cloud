@@ -1,0 +1,99 @@
+{{- /* ============================================================
+     JSON-LD structured data (SEO + LLMO).
+     Built with dict/slice + jsonify for correct escaping.
+     Emits page-appropriate schema:
+       - Posts:      BlogPosting (+ FAQPage if front matter present)
+       - Home:       WebSite (with SearchAction) + Person
+       - Non-home:   BreadcrumbList
+     ============================================================ */ -}}
+
+{{- $authorName := (and site.Params.author site.Params.author.name) | default "Maish Saidel-Keesing" -}}
+{{- $authorURL := ((and site.Params.author site.Params.author.url) | default "/") | absURL -}}
+{{- $logo := "images/logo.png" | absURL -}}
+
+{{- $publisher := dict "@type" "Organization" "name" site.Title "url" site.BaseURL "logo" (dict "@type" "ImageObject" "url" $logo) -}}
+{{- $author := dict "@type" "Person" "name" $authorName "url" $authorURL -}}
+
+{{- /* Description resolution mirrors head.html */ -}}
+{{- $desc := "" -}}
+{{- with .Description }}{{ $desc = . }}{{ else }}{{ with .Summary }}{{ $desc = . | plainify }}{{ else }}{{ $desc = site.Params.info.description }}{{ end }}{{ end -}}
+{{- $desc = $desc | plainify | chomp -}}
+
+{{- /* ---------- BlogPosting (posts) ---------- */ -}}
+{{- if and .IsPage (eq .Section "posts") -}}
+  {{- $img := (partial "social-image.html" .).url -}}
+  {{- $bp := dict
+      "@context" "https://schema.org"
+      "@type" "BlogPosting"
+      "headline" .Title
+      "description" $desc
+      "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+      "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+      "author" $author
+      "publisher" $publisher
+      "image" $img
+      "wordCount" .WordCount
+      "url" .Permalink
+      "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+  -}}
+  {{- $kw := .Params.keywords | default .Params.tags -}}
+  {{- with $kw }}{{ $bp = merge $bp (dict "keywords" (delimit . ", ")) }}{{ end -}}
+  <script type="application/ld+json">{{ $bp | jsonify | safeJS }}</script>
+{{- end -}}
+
+{{- /* ---------- FAQPage (any page carrying faq front matter) ---------- */ -}}
+{{- with .Params.faq -}}
+  {{- $entities := slice -}}
+  {{- range . -}}
+    {{- $entities = $entities | append (dict "@type" "Question" "name" .question "acceptedAnswer" (dict "@type" "Answer" "text" .answer)) -}}
+  {{- end -}}
+  {{- $faq := dict "@context" "https://schema.org" "@type" "FAQPage" "mainEntity" $entities -}}
+  <script type="application/ld+json">{{ $faq | jsonify | safeJS }}</script>
+{{- end -}}
+
+{{- /* ---------- Home: WebSite (SearchAction) + Person ---------- */ -}}
+{{- if .IsHome -}}
+  {{- $searchTarget := printf "%ssearch/?q={search_term_string}" site.BaseURL -}}
+  {{- $website := dict
+      "@context" "https://schema.org"
+      "@type" "WebSite"
+      "name" site.Title
+      "url" site.BaseURL
+      "description" (site.Params.info.description | plainify | chomp)
+      "publisher" $publisher
+      "potentialAction" (dict
+          "@type" "SearchAction"
+          "target" (dict "@type" "EntryPoint" "urlTemplate" $searchTarget)
+          "query-input" "required name=search_term_string")
+  -}}
+  <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+
+  {{- $sameAs := slice -}}
+  {{- with site.Params.social.twitter }}{{ $sameAs = $sameAs | append (printf "https://twitter.com/%s" .) }}{{ end -}}
+  {{- with site.Params.social.github }}{{ $sameAs = $sameAs | append (printf "https://github.com/%s" .) }}{{ end -}}
+  {{- with site.Params.social.linkedin }}{{ $sameAs = $sameAs | append (printf "https://www.linkedin.com/in/%s" .) }}{{ end -}}
+  {{- $person := dict
+      "@context" "https://schema.org"
+      "@type" "Person"
+      "name" $authorName
+      "url" site.BaseURL
+      "sameAs" $sameAs
+  -}}
+  <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+{{- end -}}
+
+{{- /* ---------- BreadcrumbList (every non-home page) ---------- */ -}}
+{{- if not .IsHome -}}
+  {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" "Home" "item" site.BaseURL) -}}
+  {{- $pos := 1 -}}
+  {{- with .CurrentSection -}}
+    {{- if and (ne .Permalink site.Home.Permalink) (ne .Permalink $.Permalink) -}}
+      {{- $pos = add $pos 1 -}}
+      {{- $items = $items | append (dict "@type" "ListItem" "position" $pos "name" (.Title | default (.Section | humanize | title)) "item" .Permalink) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $pos = add $pos 1 -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" $pos "name" (.Title | default (.Type | humanize | title) | default "Page") "item" .Permalink) -}}
+  {{- $crumbs := dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $items -}}
+  <script type="application/ld+json">{{ $crumbs | jsonify | safeJS }}</script>
+{{- end -}}

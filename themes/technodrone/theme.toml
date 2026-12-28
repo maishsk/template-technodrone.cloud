@@ -1,0 +1,14 @@
+name = "Technodrone"
+license = "MIT"
+licenselink = "https://github.com/maishsk/technodrone.cloud"
+description = "Dark-first, modern theme for technodrone.cloud. Hand-built from scratch, no CSS framework."
+homepage = "https://blog.technodrone.cloud/"
+min_version = "0.146.0"
+
+[author]
+  name = "Maish Saidel-Keesing"
+  homepage = "https://blog.technodrone.cloud/"
+
+# Tags describing the theme.
+tags = ["blog", "dark", "minimal", "responsive", "portfolio"]
+features = ["dark-mode", "light-mode", "syntax-highlighting", "taxonomies", "pagination"]

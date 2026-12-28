@@ -1,0 +1,29 @@
+{{- /* Resolve a page's social/preview image and its alt text from front matter,
+       falling back to the site default card. Accepts every shape we use:
+         images: ["https://…"]                    list of URL strings
+         images: [{ image: "…", alt: "…" }]        list of maps
+         cover:  "https://…"                       plain string
+         cover:  { image: "…", alt: "…" }          map (PaperMod-style)
+       Returns a map: { "url": <absolute URL>, "alt": <string> }.
+       Used by head.html (og:image / twitter:image) and schema.html (BlogPosting). */ -}}
+{{- $url := site.Params.seo.defaultImage -}}
+{{- $alt := cond .IsHome site.Title .Title -}}
+{{- with .Params.images -}}
+  {{- $first := index . 0 -}}
+  {{- if reflect.IsMap $first -}}
+    {{- with $first.image }}{{ $url = . }}{{ end -}}
+    {{- with $first.alt }}{{ $alt = . }}{{ end -}}
+  {{- else -}}
+    {{- $url = $first -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Params.cover -}}
+    {{- if reflect.IsMap . -}}
+      {{- with .image }}{{ $url = . }}{{ end -}}
+      {{- with .alt }}{{ $alt = . }}{{ end -}}
+    {{- else -}}
+      {{- $url = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "url" ($url | absURL) "alt" $alt -}}

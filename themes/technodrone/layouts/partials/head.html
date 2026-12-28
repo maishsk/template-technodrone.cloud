@@ -1,0 +1,109 @@
+{{- /* ---------- Title & description ---------- */ -}}
+{{- $sep := site.Params.seo.titleSeparator | default "•" -}}
+{{- $title := "" -}}
+{{- if .IsHome -}}
+  {{- $title = site.Params.seo.homeTitle | default site.Title -}}
+{{- else -}}
+  {{- $title = printf "%s %s %s" .Title $sep site.Title -}}
+{{- end -}}
+{{- $desc := "" -}}
+{{- with .Description -}}
+  {{- $desc = . -}}
+{{- else -}}
+  {{- with .Summary -}}
+    {{- $desc = . | plainify -}}
+  {{- else -}}
+    {{- $desc = site.Params.info.description -}}
+  {{- end -}}
+{{- end -}}
+{{- $desc = $desc | plainify | chomp -}}
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{{- /* Swap no-js->js before first paint so scroll-reveal content stays visible when JS is absent */ -}}
+<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<link rel="canonical" href="{{ .Permalink }}">
+
+{{- /* Set theme before first paint to avoid a flash of the wrong theme. */ -}}
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("msk-theme");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  })();
+</script>
+
+{{- /* ---------- Open Graph / Twitter ---------- */ -}}
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:title" content="{{ cond .IsHome site.Title .Title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+{{- /* Social image: post's own image/cover (string or {image, alt} map), else default card. */ -}}
+{{- $og := partial "social-image.html" . -}}
+{{- with $og.url }}
+<meta property="og:image" content="{{ . }}">
+<meta property="og:image:alt" content="{{ $og.alt }}">
+{{- end }}
+{{- if .IsPage }}
+{{- if not .Date.IsZero }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}
+{{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+{{- end }}
+{{- end }}
+
+<meta name="twitter:card" content="summary_large_image">
+{{- with $og.url }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
+{{- with site.Params.social.twitter }}
+<meta name="twitter:site" content="@{{ . }}">
+<meta name="twitter:creator" content="@{{ . }}">
+{{- end }}
+
+{{- /* ---------- Feeds ---------- */ -}}
+{{ range .AlternativeOutputFormats -}}
+  {{ printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML }}
+{{ end -}}
+
+{{- /* ---------- Fonts (self-hosted, woff2) ---------- */ -}}
+<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/sora-800.woff2" | relURL }}" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{{ "fonts/inter-400.woff2" | relURL }}" crossorigin>
+
+{{- /* ---------- Favicon (Technodrone bee) ---------- */ -}}
+<link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}" sizes="16x16 32x32 48x48 64x64">
+<link rel="apple-touch-icon" href="{{ "images/logo.png" | relURL }}">
+
+{{- /* ---------- Stylesheet (Hugo Pipes) ----------
+       Production: inline the minified CSS so it is not a render-blocking
+       request (the whole stylesheet is only a few KB on the wire). This
+       removes the extra round-trip that delays FCP/LCP.
+       Development: keep an external link so live-reload works. */ -}}
+{{ with resources.Get "css/main.css" }}
+  {{ if hugo.IsProduction }}
+    {{ $css := . | minify }}
+    <style>{{ $css.Content | safeCSS }}</style>
+  {{ else }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{ end }}
+{{ end }}
+
+{{ hugo.Generator }}
+
+{{- /* ---------- Structured data (JSON-LD) ---------- */ -}}
+{{ partial "schema.html" . }}
+
+{{- /* No-JS fallback: reveal-animated content must never stay hidden. */ -}}
+<noscript>
+  <style>
+    .reveal { opacity: 1 !important; transform: none !important; }
+  </style>
+</noscript>

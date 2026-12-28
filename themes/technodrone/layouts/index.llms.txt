@@ -1,0 +1,29 @@
+{{- /* llms.txt — plain-text Markdown map of the site for LLM ingestion.
+       Spec: https://llmstxt.org/  */ -}}
+# {{ site.Title }}
+
+> Personal blog of {{ (and site.Params.author site.Params.author.name) | default "Maish Saidel-Keesing" }}, a Solutions Architect Team Lead at Automat-it, with almost 25 years of experience in technology, author of The Cloudwalkabout, co-author of VMware vSphere Design and the OpenStack Architecture Design Guide, and an international public speaker.
+
+Writing since 2008, Technodrone covers cloud architecture, AWS, VMware, OpenStack, DevOps, automation, and more recently AI, agents, and the Model Context Protocol (MCP), alongside honest career reflections and practical community guides (including the annual "Keeping Kosher at re:Invent"). The voice is first-person, opinionated, and hands-on.
+
+- Site: {{ site.BaseURL }}
+- RSS feed: {{ "posts/index.xml" | absURL }}
+- Author on X/Twitter: https://twitter.com/{{ site.Params.social.twitter }}
+- Author on LinkedIn: https://www.linkedin.com/in/{{ site.Params.social.linkedin }}
+- Author on GitHub: https://github.com/{{ site.Params.social.github }}
+
+## Pages
+{{ range site.Menus.main }}
+- [{{ .Name }}]({{ .URL | absURL }})
+{{- end }}
+
+## Recent posts
+{{ $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+{{- range first 30 $posts }}
+- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . | plainify | htmlUnescape | chomp }}{{ else }}{{ with .Summary }}: {{ . | plainify | htmlUnescape | chomp | truncate 180 }}{{ end }}{{ end }}
+{{- end }}
+
+## Topics
+{{ range first 25 site.Taxonomies.tags.ByCount }}
+- [{{ .Page.Title }}]({{ .Page.Permalink }}) ({{ .Count }} posts)
+{{- end }}

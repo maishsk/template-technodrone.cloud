@@ -1,0 +1,53 @@
+{{ define "main" }}
+{{- $dateFmt := site.Params.settings.listDateFormat | default "Jan 02, 2006" -}}
+<section class="section">
+  <div class="wrap">
+
+    <header class="reveal" style="margin-bottom: 40px;">
+      <p class="section__tag">
+        {{- if eq .Kind "term" }}{{ .Data.Singular | humanize | title }}
+        {{- else if eq .Kind "taxonomy" }}{{ .Data.Singular | humanize | title }}
+        {{- else }}Writing{{ end -}}
+      </p>
+      <h1 class="section__title" style="margin-bottom: 14px;">{{ .Title }}</h1>
+      {{- if ne .Kind "taxonomy" }}{{ with .OutputFormats.Get "rss" }}
+      <a class="section__link" href="{{ .RelPermalink }}">Subscribe via RSS &rarr;</a>
+      {{- end }}{{ end }}
+    </header>
+
+    {{- with .Content }}
+    <div class="prose reveal" style="margin-bottom: 44px;">{{ . }}</div>
+    {{- end }}
+
+    {{- if eq .Kind "taxonomy" }}
+    {{- /* Term cloud: list every term with its post count. */ -}}
+    <ul class="tags reveal">
+      {{- range .Pages.ByTitle }}
+      <li><a class="tag" href="{{ .RelPermalink }}">{{ .Title }} <span style="color: var(--text-faint);">{{ len .Pages }}</span></a></li>
+      {{- end }}
+    </ul>
+
+    {{- else }}
+    {{- /* Section or term page: paginated list of posts. */ -}}
+    <div class="postlist">
+      {{- range .Paginator.Pages }}
+      <article class="postlist__item reveal">
+        <div class="postlist__meta">
+          {{- if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format $dateFmt }}</time>{{ end }}
+          {{- if eq .Section "posts" }}<span>{{ .ReadingTime }} min read</span>{{ end }}
+        </div>
+        <h2 class="postlist__title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        {{- with .Summary }}<p class="postlist__summary">{{ . | plainify | truncate 200 }}</p>{{ end }}
+        {{- with .Params.tags }}
+        <ul class="tags">{{ range first 4 . }}<li class="tag">{{ . }}</li>{{ end }}</ul>
+        {{- end }}
+      </article>
+      {{- end }}
+    </div>
+
+    {{ partial "pagination.html" . }}
+    {{- end }}
+
+  </div>
+</section>
+{{ end }}
