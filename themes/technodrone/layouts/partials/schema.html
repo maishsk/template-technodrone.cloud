@@ -36,7 +36,7 @@
       "url" .Permalink
       "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
   -}}
-  {{- $kw := .Params.keywords | default .Params.tags -}}
+  {{- $kw := .Keywords | default .Params.tags -}}
   {{- with $kw }}{{ $bp = merge $bp (dict "keywords" (delimit . ", ")) }}{{ end -}}
   <script type="application/ld+json">{{ $bp | jsonify | safeJS }}</script>
 {{- end -}}
